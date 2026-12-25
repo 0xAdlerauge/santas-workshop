@@ -1,7 +1,7 @@
 # Santa's Workshop
 
 <p align="center">
-  <img src="santa.gif" alt="Retro Santa" width="180" />
+  <img src="santa.gif" alt="Retro Santa" width="120" />
 </p>
 
 Small Java 21 terminal simulation built with **zero frameworks** (JDK + JUnit 5 only) to practice concurrency primitives, virtual threads, and clean shutdown.
