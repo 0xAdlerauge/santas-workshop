@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Santa's Workshop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 40px 20px; min-height: 100vh; background: #24483a; color: #222;
+            font: 17px/1.45 "Alegreya Sans", "Trebuchet MS", sans-serif; }
+        .card { background: #fff; max-width: 620px; margin: 0 auto; padding: 32px; border-top: 10px solid #b3261e; }
+        h1 { margin: 0; font: 700 2.3rem/1.1 "Alegreya", Georgia, serif; }
+        .status { color: #666; padding-bottom: 14px; border-bottom: 2px solid #222; }
+        .tree { white-space: pre; font: 1.25rem/1.15 "Courier New", monospace; width: max-content; margin: 24px auto; }
+        .tree:empty { display: none; }
+        .star { color: #c58a00; }
+        .leaf { color: #2f6b45; }
+        .trunk { color: #76502b; }
+        [class^="bulb-"] { font-weight: bold; }
+        .bulb-RED { color: #d32f2f; }
+        .bulb-YELLOW { color: #d99a00; }
+        .bulb-CYAN { color: #0288a7; }
+        .bulb-MAGENTA { color: #b0309c; }
+        .metrics { margin: 16px 0; }
+        .metric { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px dotted #999; }
+        .metric-value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .sleigh-track { position: relative; height: 48px; overflow: hidden; border-bottom: 3px double #76502b; }
+        .sleigh-emoji { position: absolute; bottom: 6px; white-space: nowrap; transition: left 0.1s linear; }
+        .done-panel { display: none; margin-top: 28px; }
+        .done-panel h2 { margin: 0; color: #b3261e; font: 700 1.5rem "Alegreya", Georgia, serif; }
+        .elf-badge { padding: 4px 0; }
+
+        /* Navidad: nieve, sobre y sello */
+        body { background-color: #173a4a; }
+        body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
+            background-image: radial-gradient(circle, #fff 2px, transparent 3px),
+            radial-gradient(circle, #fffa 1.5px, transparent 2.5px),
+            radial-gradient(circle, #fff8 3px, transparent 4px);
+            background-size: 130px 130px, 90px 90px, 210px 210px;
+            background-position: 0 0, 40px 60px, 100px 20px;
+            animation: snow 24s linear infinite; }
+        @keyframes snow { to { background-position: 0 1300px, 40px 960px, 100px 1280px; } }
+        @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+        .card { position: relative; font-family: "Kalam", "Comic Sans MS", cursive; border: 12px solid transparent;
+            background: linear-gradient(#fffaf0, #fffaf0) padding-box,
+            repeating-linear-gradient(45deg, #b3261e 0 14px, #fffaf0 14px 22px, #24603f 22px 36px, #fffaf0 36px 44px) border-box;
+            box-shadow: 0 14px 30px #0007; transform: rotate(-.6deg); }
+        h1, .done-panel h2 { font-family: "Mountains of Christmas", "Kalam", cursive; color: #b3261e; }
+        h1 { font-size: 2.3rem; padding-right: 95px; min-height: 80px; }
+        .status { border-bottom-color: #b3261e; }
+        .stamp { position: absolute; top: 18px; right: 18px; width: 76px; padding: 6px 0; text-align: center;
+            background: #24603f; color: #fff; border: 4px dotted #fffaf0; outline: 2px solid #24603f; transform: rotate(5deg); }
+        .stamp b { display: block; font-size: 2rem; line-height: 1.2; }
+        .metric { border-bottom: 1px solid #a9c4d6; }
+        .sign { text-align: right; margin: 22px 0 0; font-size: 1.2rem; }
+        .snowbank { height: 10px; background: #dcebf3; border-radius: 50% 50% 0 0; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="stamp" aria-hidden="true"><b>🎄</b>North Pole</div>
+    <h1>Santa's Workshop</h1>
+    <div id="status" class="status">Connecting to workshop...</div>
+
+    <div id="tree" class="tree"></div>
+
+    <div class="metrics">
+        <div class="metric"><span>Elves</span><span id="elves" class="metric-value">-</span></div>
+        <div class="metric"><span>Letters waiting</span><span id="letters" class="metric-value">-</span></div>
+        <div class="metric"><span>Sleigh load</span><span id="sleighLoad" class="metric-value">-</span></div>
+        <div class="metric"><span>Gifts delivered</span><span id="delivered" class="metric-value">-</span></div>
+    </div>
+
+    <div class="sleigh-track">
+        <span id="sleighSprite" class="sleigh-emoji" style="left: 0;">Waiting at the workshop dock</span>
+    </div>
+
+    <div class="snowbank"></div>
+
+    <div id="donePanel" class="done-panel">
+        <h2>All gifts delivered!</h2>
+        <div class="metrics">
+            <div class="metric"><span>Sleigh trips</span><span id="statTrips" class="metric-value">-</span></div>
+            <div class="metric"><span>Total time</span><span id="statTime" class="metric-value">-</span></div>
+        </div>
+        <div id="elfStats"></div>
+    </div>
+
+    <p class="sign">Merry Christmas!<br>Santa 🎅</p>
+</div>
+
+<script>
+    const TREE_HEIGHT = 8;
+    const statusEl = document.getElementById('status');
+    const treeEl = document.getElementById('tree');
+    const elvesEl = document.getElementById('elves');
+    const lettersEl = document.getElementById('letters');
+    const sleighLoadEl = document.getElementById('sleighLoad');
+    const deliveredEl = document.getElementById('delivered');
+    const sleighSpriteEl = document.getElementById('sleighSprite');
+    const donePanelEl = document.getElementById('donePanel');
+    const statTripsEl = document.getElementById('statTrips');
+    const statTimeEl = document.getElementById('statTime');
+    const elfStatsEl = document.getElementById('elfStats');
+
+    function renderTree(bulbs) {
+        const bulbMap = new Map();
+        for (const b of bulbs) {
+            bulbMap.set(`${b.row}:${b.col}`, b);
+        }
+
+        const lines = [];
+        lines.push(' '.repeat(TREE_HEIGHT - 1) + '<span class="star">★</span>');
+
+        for (let row = 0; row < TREE_HEIGHT; row++) {
+            const spaces = ' '.repeat(TREE_HEIGHT - row - 1);
+            const stars = row * 2 + 1;
+            let line = spaces;
+
+            for (let col = 0; col < stars; col++) {
+                const bulb = bulbMap.get(`${row}:${col}`);
+                if (bulb && bulb.on) {
+                    line += `<span class="bulb-${bulb.color}">o</span>`;
+                } else {
+                    line += '<span class="leaf">*</span>';
+                }
+            }
+            lines.push(line);
+        }
+
+        const trunkPad = ' '.repeat(TREE_HEIGHT - 2);
+        lines.push(trunkPad + '<span class="trunk">|||</span>');
+        lines.push(trunkPad + '<span class="trunk">|||</span>');
+        treeEl.innerHTML = lines.join('\n');
+    }
+
+    function updateUI(data) {
+        renderTree(data.bulbs);
+        elvesEl.textContent = data.elfCount;
+        lettersEl.textContent = data.lettersWaiting;
+        sleighLoadEl.textContent = `${data.sleigh.loaded} / ${data.sleigh.capacity}`;
+        deliveredEl.textContent = data.sleigh.delivered;
+
+        if (data.sleigh.flying) {
+            const pct = Math.min(85, 5 + data.sleigh.flightFrame * 6.5);
+            sleighSpriteEl.style.left = pct + '%';
+            sleighSpriteEl.textContent = '🦌🛷🎅';
+        } else {
+            sleighSpriteEl.style.left = '0';
+            sleighSpriteEl.textContent = '🛷 Loading at the workshop dock';
+        }
+    }
+
+    let isDone = false;
+    const source = new EventSource('/events');
+
+    source.onopen = () => {
+        if (!isDone) statusEl.textContent = 'Live';
+    };
+
+    source.addEventListener('update', (event) => {
+        const data = JSON.parse(event.data);
+        updateUI(data);
+    });
+
+    source.addEventListener('done', (event) => {
+        isDone = true;
+        const stats = JSON.parse(event.data);
+        statusEl.textContent = 'Simulation finished';
+        donePanelEl.style.display = 'block';
+        statTripsEl.textContent = stats.sleighTrips;
+        statTimeEl.textContent = (stats.elapsedMillis / 1000).toFixed(2) + 's';
+
+        elfStatsEl.innerHTML = stats.giftsPerElf
+            .map((count, i) => `<div class="elf-badge">Elf #${i + 1}: ${count} gifts</div>`)
+            .join('');
+
+        source.close();
+    });
+
+    source.onerror = () => {
+        if (!isDone) {
+            statusEl.textContent = 'Connection lost. Reconnecting...';
+        }
+    };
+</script>
+</body>
+</html>
