@@ -104,7 +104,7 @@ public class Workshop {
                 }
                 try {
                     letterQueue.put("Letter #" + id++);
-                    sleepQuietly(ThreadLocalRandom.current().nextLong(100, 300));
+                    sleepQuietly(ThreadLocalRandom.current().nextLong(300, 700));
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
@@ -122,7 +122,7 @@ public class Workshop {
                         if (POISON_PILL.equals(letter)) {
                             break; // No more work for this elf
                         }
-                        sleepQuietly(ThreadLocalRandom.current().nextLong(250, 600));
+                        sleepQuietly(ThreadLocalRandom.current().nextLong(800, 1500));
                         loadGift(elfIndex);
                     }
                 } catch (InterruptedException e) {

@@ -8,7 +8,7 @@ public class WebMain {
 
     public static void main(String[] args) throws IOException, InterruptedException {
         int elves = parseArg(args, "--elves", 4);
-        int gifts = parseArg(args, "--gifts", 20);
+        int gifts = parseArg(args, "--gifts", 80);
         int port = parseArg(args, "--port", 8080);
 
         Workshop workshop = new Workshop(8, elves, 5, gifts);
